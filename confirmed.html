@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReKey Email Confirmation</title>
+</head>
+<body style="font-family:sans-serif;text-align:center;padding:40px">
+<h1 id="t">Email confirmed</h1>
+<p id="m">Open the ReKey app and sign in.</p>
+<script>
+if (location.hash.includes('error') || location.search.includes('error')) {
+  document.getElementById('t').textContent = 'Link expired or already used';
+  document.getElementById('m').textContent = 'Open the ReKey app and try signing in. If it does not work, contact support.rekey@gmail.com.';
+}
+</script>
+</body>
+</html>
