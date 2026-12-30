@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReKey Password Reset</title>
+<style>body{font-family:sans-serif;max-width:360px;margin:auto;padding:30px}input,button{width:100%;box-sizing:border-box;padding:12px;margin:8px 0;font-size:16px}</style>
+</head>
+<body>
+<h2 id="title">Reset your ReKey password</h2>
+<input id="box" type="email" placeholder="Your account email">
+<label id="showRow" hidden><input type="checkbox" id="show" style="width:auto"> Show password</label>
+<button id="btn">Send reset link</button>
+<p id="msg"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const hash = location.hash;
+let recovering = hash.includes('type=recovery');
+const db = supabase.createClient('https://howrwogqkboinqtfoaqw.supabase.co', 'sb_publishable_wG-FlUfRdqj1V0gUlSNo9g_feZz4Vkl');
+if (hash.includes('error')) $('msg').textContent = 'That link expired or was already used. Request a new one.';
+if (recovering) {
+  $('title').textContent = 'Choose a new password';
+  $('box').type = 'password';
+  $('box').placeholder = 'New password (at least 8 characters)';
+  $('btn').textContent = 'Save password';
+  $('showRow').hidden = false;
+}
+$('show').onchange = e => $('box').type = e.target.checked ? 'text' : 'password';
+$('btn').onclick = async () => {
+  const value = $('box').value;
+  if (recovering && value.length < 8) { $('msg').textContent = 'Use at least 8 characters.'; return; }
+  $('btn').disabled = true;
+  const { error } = recovering
+    ? await db.auth.updateUser({ password: value })
+    : await db.auth.resetPasswordForEmail(value.trim(), { redirectTo: location.origin + location.pathname });
+  $('btn').disabled = false;
+  if (error) { $('msg').textContent = error.message; return; }
+  $('msg').textContent = recovering
+    ? 'Password changed. Open the ReKey app and sign in.'
+    : 'If an account exists for that email, a reset link has been sent. Check Spam too.';
+  if (recovering) { await db.auth.signOut(); $('btn').disabled = true; }
+};
+</script>
+</body>
+</html>
